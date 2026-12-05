@@ -1,9 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import './checkout.css';
 import api from "../config/axios";
-// import { useNavigate } from 'react-router-dom'
 import { ToastContainer, toast } from 'react-toastify'
-// import "react-toastify/dist/ReactToastify.css";
 
 export function CheckoutPage() {
     const [cart, setCart] = useState([]);
@@ -13,22 +11,6 @@ export function CheckoutPage() {
     const [isAnimating, setIsAnimating] = useState(false);
     const [phone, setPhone] = useState("");
     const [address, setAddress] = useState("");
-    // const navigate = useNavigate();
-
-    // useEffect(() => {
-
-    //     const token = localStorage.getItem("token");
-
-    //     if (!token) {
-    //         alert("Please login first");
-
-    //         // window.location.href = "/login";
-    //         navigate("/login", { replace: true });
-
-    //         return;
-    //     }
-
-    // }, []);
 
     const getFormattedDate = useCallback((daysToAdd) => {
         const d = new Date();
@@ -41,65 +23,8 @@ export function CheckoutPage() {
             day: "numeric"
         });
     }, []);
-
-    // useEffect(() => {
-    //     const savedCart =
-    //         JSON.parse(localStorage.getItem("cart")) || [];
-    //     setCart(savedCart);
-
-    //     const defaultDates = {};
-
-    //     savedCart.forEach((_, index) => {
-    //         defaultDates[index] = getFormattedDate(8);
-    //     });
-
-    //     setDeliveryDates(defaultDates);
-    // }, [getFormattedDate]);
-
+    
     useEffect(() => {
-
-        // const loadCart = async () => {
-
-        //     // const token =
-        //     //     localStorage.getItem("token");
-
-        //     const response =
-        //         await api.get(
-        //             "/api/user/cart",
-        //             // {
-        //             //     headers: {
-        //             //         token
-        //             //     }
-        //             // }
-        //         );
-
-        //     console.log(response.data);
-        //     console.log(response.data.cartData);
-        //     console.log(typeof response.data.cartData);
-
-        //     if (response.data.success) {
-
-        //         // const savedCart =
-        //         //     response.data.cartData || [];
-
-        //         const savedCart =
-        //             Array.isArray(response.data.cartData)
-        //                 ? response.data.cartData
-        //                 : [];
-
-        //         setCart(savedCart);
-
-        //         const defaultDates = {};
-
-        //         savedCart.forEach((_, index) => {
-        //             defaultDates[index] =
-        //                 getFormattedDate(8);
-        //         });
-
-        //         setDeliveryDates(defaultDates);
-        //     }
-        // };
-
         const loadCart = async () => {
 
             try {
@@ -135,29 +60,6 @@ export function CheckoutPage() {
         loadCart();
 
     }, [getFormattedDate]);
-
-    // async function deleteItem(index) {
-    //     const updatedCart = cart.filter((_, i) => i !== index);
-
-    //     setCart(updatedCart);
-
-    //     // localStorage.setItem("cart", JSON.stringify(updatedCart));
-
-    //     // const token =
-    //     //     localStorage.getItem("token");
-
-    //     await api.post(
-    //         "/api/user/cart",
-    //         {
-    //             cartData: updatedCart
-    //         },
-    //         // {
-    //         //     headers: {
-    //         //         token
-    //         //     }
-    //         // }
-    //     );
-    // }
 
     async function deleteItem(index) {
 
@@ -198,21 +100,7 @@ export function CheckoutPage() {
             [index]: getFormattedDate(days)
         }));
     }
-
-    // const baseDate = new Date();
-
-    // function getFormattedDate(daysToAdd) {
-    //     const d = new Date(baseDate);
-
-    //     d.setDate(d.getDate() + daysToAdd);
-
-    //     return d.toLocaleDateString("en-US", {
-    //         weekday: "long",
-    //         month: "long",
-    //         day: "numeric"
-    //     });
-    // }
-
+    
     async function placeOrder() {
 
         if (!phone.trim()) {
@@ -251,25 +139,13 @@ export function CheckoutPage() {
                     phone,
                     address
                 },
-                // {
-                //     headers: {
-                //         token
-                //     }
-                // }
             );
-
-            // localStorage.removeItem("cart");
 
             await api.post(
                 "/api/user/cart",
                 {
                     cartData: []
                 },
-                // {
-                //     headers: {
-                //         token
-                //     }
-                // }
             );
 
             localStorage.setItem("cartCount", "0");
@@ -289,14 +165,6 @@ export function CheckoutPage() {
             toast.error("Failed to place order");
         }
     }
-
-    // const itemsPrice = cart.reduce(
-    //     (sum, item) =>
-    //         sum +
-    //         Number(item.price.replace("₹", "")) *
-    //         item.quantity,
-    //     0
-    // );
 
     const itemsPrice = cart.reduce(
         (sum, item) => {
@@ -330,9 +198,6 @@ export function CheckoutPage() {
     return (
         <>
             <ToastContainer
-                // position="top-right"
-                // autoClose={3000}
-                // theme="colored"
             />
 
             {isAnimating && <div className="green-spread"></div>}
