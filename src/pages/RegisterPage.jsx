@@ -29,13 +29,6 @@ export function RegisterPage() {
             })
 
             if (response.data.success) {
-                // localStorage.setItem("token", response.data.token);
-                // localStorage.setItem(
-                //     "user",
-                //     JSON.stringify(response.data.user)
-                // );
-                // alert("Account Created Successfully");
-
                 await loadUser()
 
                 toast.success("Account Created Successfully");
@@ -46,7 +39,6 @@ export function RegisterPage() {
             }
 
             else {
-                // alert(response.data.message);
                 toast.error(response.data.message);
             }
         } catch (error) {
@@ -81,15 +73,6 @@ export function RegisterPage() {
                         onChange={(e) => setEmail(e.target.value)}
                         required
                     />
-
-                    {/* <input
-                    type="password"
-                    placeholder="Password"
-                    className="login_input"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                /> */}
 
                     <div className="password-container">
                         <input
