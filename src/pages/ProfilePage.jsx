@@ -27,12 +27,6 @@ export function ProfilePage() {
         gender: ""
     });
 
-    // useEffect(() => {
-    //     if (!localStorage.getItem("token")) {
-    //         window.location.href = "/login";
-    //     }
-    // }, []);
-
     useEffect(() => {
 
     if (user) {
@@ -104,18 +98,6 @@ export function ProfilePage() {
                 >
                     Wishlist
                 </div>
-
-                {/* <button
-                    className="logout-btn"
-                    onClick={() => {
-                        localStorage.removeItem("token");
-                        setUser(null);
-
-                        window.location.href = "/";
-                    }}
-                >
-                    Logout
-                </button> */}
 
                 <button
                     className="logout-btn"
