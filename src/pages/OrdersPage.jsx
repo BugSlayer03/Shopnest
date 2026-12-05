@@ -3,21 +3,12 @@ import './index.css';
 import './orders.css';
 import { useEffect, useState } from "react";
 import api from '../config/axios'
-// import { useNavigate } from 'react-router-dom';
 
 export function OrdersPage() {
     const [orders, setOrders] = useState([]);
 
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
     const formatter = new Intl.DateTimeFormat('en-US', options);
-
-    // const navigate = useNavigate();
-
-    // useEffect(() => {
-    //     const saveOrders = JSON.parse(localStorage.getItem("orders")) || [];
-
-    //     setOrders(saveOrders);
-    // }, []);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
