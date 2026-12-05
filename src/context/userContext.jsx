@@ -1,6 +1,83 @@
-// src/context/UserContext.jsx
+// // src/context/UserContext.jsx
 
-import { createContext, useState, useEffect } from "react";
+// import { createContext, useState, useEffect } from "react";
+// import api from "../config/axios";
+
+// export const UserContext = createContext();
+
+// export const UserProvider = ({ children }) => {
+
+//     const [user, setUser] = useState(null);
+//     const [loading, setLoading] = useState(true);
+
+//     useEffect(() => {
+
+//         const loadUser = async () => {
+
+//             try {
+//                 const response = await api.get('/api/user/me')
+
+//                 if (response.data.success) {
+//                     setUser(response.data.user)
+//                 }
+
+//             } catch (error) {
+//                 setUser(null)
+
+//             } finally {
+//                 setLoading(false)
+//             }
+
+//             // const token = localStorage.getItem("token");
+
+//             // if (!token) {
+//             //     setLoading(false);
+//             //     return;
+//             // }
+
+//             // try {
+
+//             //     const response = await api.get(
+//             //         "/api/user/me",
+//             //         {
+//             //             headers: {
+//             //                 token
+//             //             }
+//             //         }
+//             //     );
+
+//             //     if (response.data.success) {
+//             //         setUser(response.data.user);
+//             //     }
+
+//             // } catch (error) {
+//             //     console.log(error);
+//             // }
+
+//             // setLoading(false);
+//         };
+
+//         loadUser();
+
+//     }, []);
+
+//     return (
+//         <UserContext.Provider
+//             value={{
+//                 user,
+//                 setUser,
+//                 loading,
+//                 loadUser
+//             }}
+//         >
+//             {children}
+//         </UserContext.Provider>
+//     );
+// };
+
+
+
+import { createContext, useState, useEffect, useCallback } from "react";
 import api from "../config/axios";
 
 export const UserContext = createContext();
@@ -10,56 +87,35 @@ export const UserProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
+    const loadUser = useCallback(async () => {
 
-        const loadUser = async () => {
+        try {
 
-            try {
-                const response = await api.get('/api/user/me')
+            const response = await api.get('/api/user/me');
 
-                if (response.data.success) {
-                    setUser(response.data.user)
-                }
-
-            } catch (error) {
-                setUser(null)
-
-            } finally {
-                setLoading(false)
+            if (response.data.success) {
+                setUser(response.data.user);
+                return response.data.user;
             }
 
-            // const token = localStorage.getItem("token");
+            setUser(null);
+            return null;
 
-            // if (!token) {
-            //     setLoading(false);
-            //     return;
-            // }
+        } catch (error) {
 
-            // try {
+            console.log("Failed to load user:", error);
+            setUser(null);
+            return null;
 
-            //     const response = await api.get(
-            //         "/api/user/me",
-            //         {
-            //             headers: {
-            //                 token
-            //             }
-            //         }
-            //     );
-
-            //     if (response.data.success) {
-            //         setUser(response.data.user);
-            //     }
-
-            // } catch (error) {
-            //     console.log(error);
-            // }
-
-            // setLoading(false);
-        };
-
-        loadUser();
+        } finally {
+            setLoading(false);
+        }
 
     }, []);
+
+    useEffect(() => {
+        loadUser();
+    }, [loadUser]);
 
     return (
         <UserContext.Provider
