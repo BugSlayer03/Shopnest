@@ -9,40 +9,70 @@ import { Link, useNavigate } from "react-router-dom";
 export function HomePage() {
     const [cartCount, setCartCount] = useState(0);
     const [searchTerm, setSearchTerm] = useState("");
-    const { user, setUser } = useContext(UserContext);
+    const { user, setUser, loading } = useContext(UserContext);
     const [showDropdown, setShowDropdown] = useState(false);
 
     const navigate = useNavigate();
 
+    // useEffect(() => {
+
+    //     const loadData = async () => {
+
+    //         try {
+
+    //             const cartResponse = await api.get(
+    //                 "/api/user/cart"
+    //             );
+
+    //             if (cartResponse.data.success) {
+
+    //                 const cart = cartResponse.data.cartData || [];
+
+    //                 setCartCount(cart.length);
+
+    //             }
+
+    //         } catch (error) {
+
+    //             console.log("Failed to load cart:", error);
+
+    //         }
+
+    //     };
+
+    //     loadData();
+
+    // }, []);
+
     useEffect(() => {
 
+        if (loading) return;
+
+        if (!user) {
+            setCartCount(0);
+            return;
+        }
+
         const loadData = async () => {
-
             try {
+                const response = await api.get("/api/user/cart");
 
-                const cartResponse = await api.get(
-                    "/api/user/cart"
-                );
-
-                if (cartResponse.data.success) {
-
-                    const cart = cartResponse.data.cartData || [];
+                if (response.data.success) {
+                    const cart = Array.isArray(response.data.cartData)
+                        ? response.data.cartData
+                        : [];
 
                     setCartCount(cart.length);
-
                 }
 
             } catch (error) {
-
                 console.log("Failed to load cart:", error);
-
             }
-
         };
 
         loadData();
 
-    }, []);
+    }, [user, loading]);
 
     return (
         <>

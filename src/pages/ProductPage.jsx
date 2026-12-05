@@ -2,9 +2,12 @@ import './header.css';
 import './index.css';
 import { useState,useEffect } from "react";
 import api from "../config/axios";
+import { useContext } from "react";
+import { UserContext } from "../context/userContext";
 
 export function ProductPage({ title, products, loading }) {
     const [cartCount, setCartCount] = useState(0);
+    const { user, loading: userLoading } = useContext(UserContext);
 
     // useEffect(() => {
 
@@ -43,33 +46,63 @@ export function ProductPage({ title, products, loading }) {
 
     useEffect(() => {
 
-        const loadCartCount = async () => {
+    if (userLoading) return;
 
-            try {
+    if (!user) {
+        setCartCount(0);
+        return;
+    }
 
-                const response = await api.get(
-                    "/api/user/cart"
-                );
+    const loadCartCount = async () => {
+        try {
+            const response = await api.get("/api/user/cart");
 
-                if (response.data.success) {
+            if (response.data.success) {
+                const cart = Array.isArray(response.data.cartData)
+                    ? response.data.cartData
+                    : [];
 
-                    setCartCount(
-                        response.data.cartData?.length || 0
-                    );
-
-                }
-
-            } catch (error) {
-
-                console.log("Failed to load cart count:", error);
-
+                setCartCount(cart.length);
             }
 
-        };
+        } catch (error) {
+            console.log("Failed to load cart count:", error);
+        }
+    };
 
-        loadCartCount();
+    loadCartCount();
 
-    }, []);
+}, [user, userLoading]);
+
+    // useEffect(() => {
+
+    //     const loadCartCount = async () => {
+
+    //         try {
+
+    //             const response = await api.get(
+    //                 "/api/user/cart"
+    //             );
+
+    //             if (response.data.success) {
+
+    //                 setCartCount(
+    //                     response.data.cartData?.length || 0
+    //                 );
+
+    //             }
+
+    //         } catch (error) {
+
+    //             console.log("Failed to load cart count:", error);
+
+    //         }
+
+    //     };
+
+    //     loadCartCount();
+
+    // }, []);
 
     // async function addToCart(product, quantity) {
 
