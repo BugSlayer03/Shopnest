@@ -1,11 +1,34 @@
+
+import { useContext } from 'react'
 import { Navigate } from 'react-router-dom'
+import { UserContext } from '../context/UserContext'
 
-export function ProtectedRoute({children}){
-    const token = localStorage.getItem("token");
+const ProtectedRoute = ({ children }) => {
 
-    if(!token){
+    const { user, loading } = useContext(UserContext)
+
+    if (loading) {
+        return <div>Loading...</div>
+    }
+
+    if (!user) {
         return <Navigate to="/login" replace />
     }
 
-    return children;
+    return children
 }
+
+export default ProtectedRoute
+
+
+// import { Navigate } from 'react-router-dom'
+
+// export function ProtectedRoute({children}){
+//     const token = localStorage.getItem("token");
+
+//     if(!token){
+//         return <Navigate to="/login" replace />
+//     }
+
+//     return children;
+// }

@@ -5,12 +5,16 @@ import { useState } from 'react'
 import api from '../config/axios'
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify"
+import { UserContext } from '../context/UserContext'
+import { useContext } from 'react'
 
 export function RegisterPage() {
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [showPassword, setShowPassword] = useState(false);
+
+    const { loadUser } = useContext(UserContext)
 
     const navigate = useNavigate();
 
@@ -25,12 +29,14 @@ export function RegisterPage() {
             })
 
             if (response.data.success) {
-                localStorage.setItem("token", response.data.token);
+                // localStorage.setItem("token", response.data.token);
                 // localStorage.setItem(
                 //     "user",
                 //     JSON.stringify(response.data.user)
                 // );
                 // alert("Account Created Successfully");
+
+                await loadUser()
 
                 toast.success("Account Created Successfully");
 

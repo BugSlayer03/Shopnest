@@ -66,11 +66,11 @@ export function CheckoutPage() {
             const response =
                 await api.get(
                     "/api/user/cart",
-                    {
-                        headers: {
-                            token
-                        }
-                    }
+                    // {
+                    //     headers: {
+                    //         token
+                    //     }
+                    // }
                 );
 
             console.log(response.data);
@@ -119,11 +119,11 @@ export function CheckoutPage() {
             {
                 cartData: updatedCart
             },
-            {
-                headers: {
-                    token
-                }
-            }
+            // {
+            //     headers: {
+            //         token
+            //     }
+            // }
         );
     }
 
@@ -191,11 +191,11 @@ export function CheckoutPage() {
                     phone,
                     address
                 },
-                {
-                    headers: {
-                        token
-                    }
-                }
+                // {
+                //     headers: {
+                //         token
+                //     }
+                // }
             );
 
             // localStorage.removeItem("cart");
@@ -205,11 +205,11 @@ export function CheckoutPage() {
                 {
                     cartData: []
                 },
-                {
-                    headers: {
-                        token
-                    }
-                }
+                // {
+                //     headers: {
+                //         token
+                //     }
+                // }
             );
 
             localStorage.setItem("cartCount", "0");

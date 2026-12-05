@@ -70,14 +70,27 @@ const registerUser = async (req, res) => {
 
         const token = createToken(user._id)
 
+        // res.json({
+        //     success: true,
+        //     token,
+        //     user: {
+        //         _id: user._id,
+        //         name: user.name,
+        //         email: user.email
+        //     }
+        // })
+
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: '/'
+        })
+
         res.json({
             success: true,
-            token,
-            user: {
-                _id: user._id,
-                name: user.name,
-                email: user.email
-            }
+            message: 'Login successful'
         })
     } catch (error) {
         console.log(error);

@@ -14,33 +14,47 @@ export const UserProvider = ({ children }) => {
 
         const loadUser = async () => {
 
-            const token = localStorage.getItem("token");
-
-            if (!token) {
-                setLoading(false);
-                return;
-            }
-
             try {
-
-                const response = await api.get(
-                    "/api/user/me",
-                    {
-                        headers: {
-                            token
-                        }
-                    }
-                );
+                const response = await api.get('/api/user/me')
 
                 if (response.data.success) {
-                    setUser(response.data.user);
+                    setUser(response.data.user)
                 }
 
             } catch (error) {
-                console.log(error);
+                setUser(null)
+
+            } finally {
+                setLoading(false)
             }
 
-            setLoading(false);
+            // const token = localStorage.getItem("token");
+
+            // if (!token) {
+            //     setLoading(false);
+            //     return;
+            // }
+
+            // try {
+
+            //     const response = await api.get(
+            //         "/api/user/me",
+            //         {
+            //             headers: {
+            //                 token
+            //             }
+            //         }
+            //     );
+
+            //     if (response.data.success) {
+            //         setUser(response.data.user);
+            //     }
+
+            // } catch (error) {
+            //     console.log(error);
+            // }
+
+            // setLoading(false);
         };
 
         loadUser();
@@ -52,7 +66,8 @@ export const UserProvider = ({ children }) => {
             value={{
                 user,
                 setUser,
-                loading
+                loading,
+                loadUser
             }}
         >
             {children}

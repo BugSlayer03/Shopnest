@@ -80,11 +80,11 @@ export function ProductPage({ title, products, loading }) {
             {
                 cartData: cart
             },
-            {
-                headers: {
-                    token
-                }
-            }
+            // {
+            //     headers: {
+            //         token
+            //     }
+            // }
         );
 
         setCartCount(cart.length);

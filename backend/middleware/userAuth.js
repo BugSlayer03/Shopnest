@@ -2,10 +2,10 @@ import jwt from 'jsonwebtoken'
 
 const userAuth = async (req, res, next) => {
     try {
-        const token = req.headers.token;
+        const token = req.cookies.token;
 
         if (!token) {
-            return res.json({
+            return res.status(401).json({
                 success: false,
                 message: "Not Authorized"
             });
@@ -16,12 +16,17 @@ const userAuth = async (req, res, next) => {
             process.env.JWT_SECRET
         );
 
-        req.userId = decoded.id;
+        req.body.userId = decoded.id;
 
         next();
     } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message })
+        // console.log(error);
+        // res.json({ success: false, message: error.message })
+
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid or expired token'
+        })
     }
 }
 

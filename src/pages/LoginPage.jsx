@@ -6,11 +6,15 @@ import api from '../config/axios'
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { ToastContainer } from "react-toastify";
+import { UserContext } from '../context/UserContext'
+import { useContext } from 'react'
 
 export function LoginPage() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [showPassword, setShowPassword] = useState(false);
+
+    const { loadUser } = useContext(UserContext)
 
     const navigate = useNavigate();
 
@@ -25,12 +29,13 @@ export function LoginPage() {
             })
 
             if (response.data.success) {
-                localStorage.setItem("token", response.data.token);
+                // localStorage.setItem("token", response.data.token);
                 // localStorage.setItem(
                 //     "user",
                 //     JSON.stringify(response.data.user)
                 // );
                 // alert("Login Successful");
+                await loadUser()
                 toast.success("Login successful")
 
                 setTimeout(()=>{

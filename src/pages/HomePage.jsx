@@ -4,13 +4,15 @@ import { useState, useEffect } from "react";
 import { useContext } from "react";
 import { UserContext } from "../context/userContext";
 import api from '../config/axios';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export function HomePage() {
     const [cartCount, setCartCount] = useState(0);
     const [searchTerm, setSearchTerm] = useState("");
     const { user, setUser } = useContext(UserContext);
     const [showDropdown, setShowDropdown] = useState(false);
+
+    const navigate = useNavigate();
 
     useEffect(() => {
 
@@ -119,10 +121,35 @@ export function HomePage() {
 
                                             <div
                                                 className="dropdown-item"
-                                                onClick={() => {
+                                                onClick={async () => {
 
-                                                    localStorage.removeItem("token");
-                                                    localStorage.removeItem("user");
+                                                    // localStorage.removeItem("token");
+                                                    // localStorage.removeItem("user");
+
+                                                    // const logout = async () => {
+                                                    //     try {
+                                                    //         await api.post('/api/user/logout')
+
+                                                    //         setUser(null)
+                                                    //         navigate('/login')
+
+                                                    //     } catch (error) {
+                                                    //         console.log(error)
+                                                    //     }
+                                                    // }
+
+                                                    try {
+                                                    await api.post('/api/user/logout');
+
+                                                    setUser(null);
+                                                    setCartCount(0);
+                                                    setShowDropdown(false);
+
+                                                    navigate('/login');
+
+                                                } catch (error) {
+                                                    console.log("Logout failed:", error);
+                                                }
 
                                                     window.location.href = "/";
                                                 }}
