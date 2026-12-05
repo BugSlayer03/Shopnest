@@ -9,41 +9,6 @@ export function ProductPage({ title, products, loading }) {
     const [cartCount, setCartCount] = useState(0);
     const { user, loading: userLoading } = useContext(UserContext);
 
-    // useEffect(() => {
-
-    //     const loadCartCount = async () => {
-
-    //         // const token =
-    //         //     localStorage.getItem("token");
-
-    //         // if (!token) return;
-
-    //         try {
-
-    //             const response = await api.get(
-    //                 "/api/user/cart",
-    //                 {
-    //                     headers: {
-    //                         token
-    //                     }
-    //                 }
-    //             );
-
-    //             if (response.data.success) {
-    //                 setCartCount(
-    //                     response.data.cartData?.length || 0
-    //                 );
-    //             }
-
-    //         } catch (error) {
-    //             console.log(error);
-    //         }
-    //     };
-
-    //     loadCartCount();
-
-    // }, []);
-
     useEffect(() => {
 
     if (userLoading) return;
@@ -73,86 +38,6 @@ export function ProductPage({ title, products, loading }) {
     loadCartCount();
 
 }, [user, userLoading]);
-
-    // useEffect(() => {
-
-    //     const loadCartCount = async () => {
-
-    //         try {
-
-    //             const response = await api.get(
-    //                 "/api/user/cart"
-    //             );
-
-    //             if (response.data.success) {
-
-    //                 setCartCount(
-    //                     response.data.cartData?.length || 0
-    //                 );
-
-    //             }
-
-    //         } catch (error) {
-
-    //             console.log("Failed to load cart count:", error);
-
-    //         }
-
-    //     };
-
-    //     loadCartCount();
-
-    // }, []);
-
-    // async function addToCart(product, quantity) {
-
-    //     const token =
-    //         localStorage.getItem("token");
-
-    //     const response = await api.get(
-    //         "/api/user/cart",
-    //         {
-    //             headers: {
-    //                 token
-    //             }
-    //         }
-    //     );
-
-    //     const cart =
-    //         response.data.cartData || [];
-
-    //     const existingProduct = cart.find(
-    //         item => item.name === product.name
-    //     );
-
-    //     if (existingProduct) {
-    //         existingProduct.quantity += quantity;
-    //     } else {
-    //         cart.push({
-    //             name: product.name,
-    //             price: `₹${product.price}`,
-    //             image: product.image,
-    //             quantity
-    //         });
-    //     }
-
-    //     console.log("Cart before save:", cart);
-
-    //     await api.post(
-    //         "/api/user/cart",
-    //         {
-    //             cartData: cart
-    //         },
-    //         // {
-    //         //     headers: {
-    //         //         token
-    //         //     }
-    //         // }
-    //     );
-
-    //     setCartCount(cart.length);
-    // }
-
     
     async function addToCart(product, quantity) {
 
@@ -289,16 +174,6 @@ export function ProductPage({ title, products, loading }) {
             </div>
 
             <div className="products">
-                {/* <div className="products-grid">
-                    {products.map((product, index) => (
-                        <ProductCard
-                            key={index}
-                            product={product}
-                            addToCart={addToCart}
-                        />
-                    ))}
-                </div> */}
-
                 {loading ? (
                     <div className="loading-message">
                         Loading...
@@ -322,26 +197,6 @@ export function ProductPage({ title, products, loading }) {
 function ProductCard({ product, addToCart }) {
     const [quantity, setQuantity] = useState(1);
     const [added, setAdded] = useState(false);
-
-    // function handleAdd() {
-    //     const token = localStorage.getItem("token");
-
-    //     if (!token) {
-    //         alert("Please login first");
-
-    //         window.location.href = "/login";
-
-    //         return;
-    //     }
-
-    //     addToCart(product, quantity);
-
-    //     setAdded(true);
-
-    //     setTimeout(() => {
-    //         setAdded(false);
-    //     }, 2000);
-    // }
     
     async function handleAdd() {
 
