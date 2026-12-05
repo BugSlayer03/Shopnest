@@ -18,41 +18,26 @@ export function HomePage() {
 
         const loadData = async () => {
 
-            const token = localStorage.getItem("token");
-
-            if (!token) return;
-
             try {
 
-                const userResponse = await api.get(
-                    "/api/user/me",
-                    {
-                        headers: { token }
-                    }
-                );
-
-                if (userResponse.data.success) {
-                    setUser(userResponse.data.user);
-                }
-
                 const cartResponse = await api.get(
-                    "/api/user/cart",
-                    {
-                        headers: { token }
-                    }
+                    "/api/user/cart"
                 );
 
                 if (cartResponse.data.success) {
 
-                    const cart =
-                        cartResponse.data.cartData || [];
+                    const cart = cartResponse.data.cartData || [];
 
                     setCartCount(cart.length);
+
                 }
 
             } catch (error) {
-                console.log(error);
+
+                console.log("Failed to load cart:", error);
+
             }
+
         };
 
         loadData();
@@ -151,7 +136,7 @@ export function HomePage() {
                                                     console.log("Logout failed:", error);
                                                 }
 
-                                                    window.location.href = "/";
+                                                    // window.location.href = "/";
                                                 }}
                                             >
                                                 Logout

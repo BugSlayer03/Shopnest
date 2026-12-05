@@ -3,6 +3,7 @@ import './profile.css'
 import { useEffect, useContext, useState } from "react";
 import { UserContext } from '../context/userContext';
 import { Link } from 'react-router-dom';
+import api from '../config/axios';
 
 export function ProfilePage() {
 
@@ -26,13 +27,25 @@ export function ProfilePage() {
         gender: ""
     });
 
-    useEffect(() => {
-        if (!localStorage.getItem("token")) {
-            window.location.href = "/login";
-        }
-    }, []);
+    // useEffect(() => {
+    //     if (!localStorage.getItem("token")) {
+    //         window.location.href = "/login";
+    //     }
+    // }, []);
 
-    
+    useEffect(() => {
+
+    if (user) {
+
+            setProfileData(prev => ({
+                ...prev,
+                name: user.name || "",
+                email: user.email || ""
+            }));
+
+        }
+
+    }, [user]);
 
     if (loading) {
         return <h2>Loading...</h2>;
@@ -92,13 +105,36 @@ export function ProfilePage() {
                     Wishlist
                 </div>
 
-                <button
+                {/* <button
                     className="logout-btn"
                     onClick={() => {
                         localStorage.removeItem("token");
                         setUser(null);
 
                         window.location.href = "/";
+                    }}
+                >
+                    Logout
+                </button> */}
+
+                <button
+                    className="logout-btn"
+                    onClick={async () => {
+
+                        try {
+
+                            await api.post('/api/user/logout');
+
+                            setUser(null);
+
+                            window.location.href = "/";
+
+                        } catch (error) {
+
+                            console.log("Logout failed:", error);
+
+                        }
+
                     }}
                 >
                     Logout

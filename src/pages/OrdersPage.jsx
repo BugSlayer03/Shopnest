@@ -23,7 +23,7 @@ export function OrdersPage() {
 
         const loadOrders = async () => {
 
-            const token = localStorage.getItem("token");
+            // const token = localStorage.getItem("token");
 
             // if (!token) {
 
@@ -37,13 +37,17 @@ export function OrdersPage() {
 
             try {
 
+                // const response = await api.get(
+                //     "/api/order/userorders",
+                //     {
+                //         headers: {
+                //             token
+                //         }
+                //     }
+                // );
+
                 const response = await api.get(
-                    "/api/order/userorders",
-                    {
-                        headers: {
-                            token
-                        }
-                    }
+                    "/api/order/userorders"
                 );
 
                 if (response.data.success) {

@@ -6,88 +6,175 @@ import api from "../config/axios";
 export function ProductPage({ title, products, loading }) {
     const [cartCount, setCartCount] = useState(0);
 
+    // useEffect(() => {
+
+    //     const loadCartCount = async () => {
+
+    //         // const token =
+    //         //     localStorage.getItem("token");
+
+    //         // if (!token) return;
+
+    //         try {
+
+    //             const response = await api.get(
+    //                 "/api/user/cart",
+    //                 {
+    //                     headers: {
+    //                         token
+    //                     }
+    //                 }
+    //             );
+
+    //             if (response.data.success) {
+    //                 setCartCount(
+    //                     response.data.cartData?.length || 0
+    //                 );
+    //             }
+
+    //         } catch (error) {
+    //             console.log(error);
+    //         }
+    //     };
+
+    //     loadCartCount();
+
+    // }, []);
+
     useEffect(() => {
 
         const loadCartCount = async () => {
 
-            const token =
-                localStorage.getItem("token");
-
-            if (!token) return;
-
             try {
 
                 const response = await api.get(
-                    "/api/user/cart",
-                    {
-                        headers: {
-                            token
-                        }
-                    }
+                    "/api/user/cart"
                 );
 
                 if (response.data.success) {
+
                     setCartCount(
                         response.data.cartData?.length || 0
                     );
+
                 }
 
             } catch (error) {
-                console.log(error);
+
+                console.log("Failed to load cart count:", error);
+
             }
+
         };
 
         loadCartCount();
 
     }, []);
 
+    // async function addToCart(product, quantity) {
+
+    //     const token =
+    //         localStorage.getItem("token");
+
+    //     const response = await api.get(
+    //         "/api/user/cart",
+    //         {
+    //             headers: {
+    //                 token
+    //             }
+    //         }
+    //     );
+
+    //     const cart =
+    //         response.data.cartData || [];
+
+    //     const existingProduct = cart.find(
+    //         item => item.name === product.name
+    //     );
+
+    //     if (existingProduct) {
+    //         existingProduct.quantity += quantity;
+    //     } else {
+    //         cart.push({
+    //             name: product.name,
+    //             price: `₹${product.price}`,
+    //             image: product.image,
+    //             quantity
+    //         });
+    //     }
+
+    //     console.log("Cart before save:", cart);
+
+    //     await api.post(
+    //         "/api/user/cart",
+    //         {
+    //             cartData: cart
+    //         },
+    //         // {
+    //         //     headers: {
+    //         //         token
+    //         //     }
+    //         // }
+    //     );
+
+    //     setCartCount(cart.length);
+    // }
+
     async function addToCart(product, quantity) {
 
-        const token =
-            localStorage.getItem("token");
+        try {
 
-        const response = await api.get(
-            "/api/user/cart",
-            {
-                headers: {
-                    token
-                }
+            const response = await api.get(
+                "/api/user/cart"
+            );
+
+            if (!response.data.success) {
+                throw new Error("Unable to fetch cart");
             }
-        );
 
-        const cart =
-            response.data.cartData || [];
+            const cart = response.data.cartData || [];
 
-        const existingProduct = cart.find(
-            item => item.name === product.name
-        );
+            const existingProduct = cart.find(
+                item => item.name === product.name
+            );
 
-        if (existingProduct) {
-            existingProduct.quantity += quantity;
-        } else {
-            cart.push({
-                name: product.name,
-                price: `₹${product.price}`,
-                image: product.image,
-                quantity
-            });
+            if (existingProduct) {
+
+                existingProduct.quantity += quantity;
+
+            } else {
+
+                cart.push({
+                    name: product.name,
+                    price: `₹${product.price}`,
+                    image: product.image,
+                    quantity
+                });
+
+            }
+
+            const updateResponse = await api.post(
+                "/api/user/cart",
+                {
+                    cartData: cart
+                }
+            );
+
+            if (updateResponse.data.success) {
+                setCartCount(cart.length);
+            }
+
+        } catch (error) {
+
+            console.log("Failed to add product:", error);
+
+            alert(
+                error.response?.data?.message ||
+                "Unable to add product to cart"
+            );
+
         }
 
-        console.log("Cart before save:", cart);
-
-        await api.post(
-            "/api/user/cart",
-            {
-                cartData: cart
-            },
-            // {
-            //     headers: {
-            //         token
-            //     }
-            // }
-        );
-
-        setCartCount(cart.length);
     }
 
     return (
@@ -187,24 +274,44 @@ function ProductCard({ product, addToCart }) {
     const [quantity, setQuantity] = useState(1);
     const [added, setAdded] = useState(false);
 
-    function handleAdd() {
-        const token = localStorage.getItem("token");
+    // function handleAdd() {
+    //     const token = localStorage.getItem("token");
 
-        if (!token) {
-            alert("Please login first");
+    //     if (!token) {
+    //         alert("Please login first");
 
-            window.location.href = "/login";
+    //         window.location.href = "/login";
 
-            return;
+    //         return;
+    //     }
+
+    //     addToCart(product, quantity);
+
+    //     setAdded(true);
+
+    //     setTimeout(() => {
+    //         setAdded(false);
+    //     }, 2000);
+    // }
+
+    async function handleAdd() {
+
+        try {
+
+            await addToCart(product, quantity);
+
+            setAdded(true);
+
+            setTimeout(() => {
+                setAdded(false);
+            }, 2000);
+
+        } catch (error) {
+
+            console.log(error);
+
         }
 
-        addToCart(product, quantity);
-
-        setAdded(true);
-
-        setTimeout(() => {
-            setAdded(false);
-        }, 2000);
     }
 
     return (

@@ -13,7 +13,7 @@ import { ContactUs } from './pages/ContactUs'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ProfilePage } from './pages/ProfilePage'
-import { ProtectedRoute } from './components/ProtectedRoute'
+import ProtectedRoute from './components/ProtectedRoute'
 import './App.css'
 
 function App() {
@@ -32,7 +32,15 @@ function App() {
       <Route path='contact' element={<ContactUs/>}></Route>
       <Route path='login' element={<LoginPage/>}></Route>
       <Route path='register' element={<RegisterPage/>}></Route>
-      <Route path='profile' element={<ProfilePage/>}></Route>
+      {/* <Route path='profile' element={<ProtectedRoute></><ProfilePage/></ProtectedRoute>}></Route> */}
+      <Route
+          path='profile'
+          element={
+              <ProtectedRoute>
+                  <ProfilePage />
+              </ProtectedRoute>
+          }
+      />
     </Routes>
     
   )

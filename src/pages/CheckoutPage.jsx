@@ -58,45 +58,77 @@ export function CheckoutPage() {
 
     useEffect(() => {
 
+        // const loadCart = async () => {
+
+        //     // const token =
+        //     //     localStorage.getItem("token");
+
+        //     const response =
+        //         await api.get(
+        //             "/api/user/cart",
+        //             // {
+        //             //     headers: {
+        //             //         token
+        //             //     }
+        //             // }
+        //         );
+
+        //     console.log(response.data);
+        //     console.log(response.data.cartData);
+        //     console.log(typeof response.data.cartData);
+
+        //     if (response.data.success) {
+
+        //         // const savedCart =
+        //         //     response.data.cartData || [];
+
+        //         const savedCart =
+        //             Array.isArray(response.data.cartData)
+        //                 ? response.data.cartData
+        //                 : [];
+
+        //         setCart(savedCart);
+
+        //         const defaultDates = {};
+
+        //         savedCart.forEach((_, index) => {
+        //             defaultDates[index] =
+        //                 getFormattedDate(8);
+        //         });
+
+        //         setDeliveryDates(defaultDates);
+        //     }
+        // };
+
         const loadCart = async () => {
 
-            const token =
-                localStorage.getItem("token");
+            try {
 
-            const response =
-                await api.get(
-                    "/api/user/cart",
-                    // {
-                    //     headers: {
-                    //         token
-                    //     }
-                    // }
-                );
+                const response = await api.get("/api/user/cart");
 
-            console.log(response.data);
-            console.log(response.data.cartData);
-            console.log(typeof response.data.cartData);
+                if (response.data.success) {
 
-            if (response.data.success) {
-
-                // const savedCart =
-                //     response.data.cartData || [];
-
-                const savedCart =
-                    Array.isArray(response.data.cartData)
+                    const savedCart = Array.isArray(response.data.cartData)
                         ? response.data.cartData
                         : [];
 
-                setCart(savedCart);
+                    setCart(savedCart);
 
-                const defaultDates = {};
+                    const defaultDates = {};
 
-                savedCart.forEach((_, index) => {
-                    defaultDates[index] =
-                        getFormattedDate(8);
-                });
+                    savedCart.forEach((_, index) => {
+                        defaultDates[index] = getFormattedDate(8);
+                    });
 
-                setDeliveryDates(defaultDates);
+                    setDeliveryDates(defaultDates);
+                }
+
+            } catch (error) {
+
+                console.log("Failed to load cart:", error);
+
+                toast.error("Unable to load your cart");
+
             }
         };
 
@@ -104,27 +136,55 @@ export function CheckoutPage() {
 
     }, [getFormattedDate]);
 
+    // async function deleteItem(index) {
+    //     const updatedCart = cart.filter((_, i) => i !== index);
+
+    //     setCart(updatedCart);
+
+    //     // localStorage.setItem("cart", JSON.stringify(updatedCart));
+
+    //     // const token =
+    //     //     localStorage.getItem("token");
+
+    //     await api.post(
+    //         "/api/user/cart",
+    //         {
+    //             cartData: updatedCart
+    //         },
+    //         // {
+    //         //     headers: {
+    //         //         token
+    //         //     }
+    //         // }
+    //     );
+    // }
+
     async function deleteItem(index) {
-        const updatedCart = cart.filter((_, i) => i !== index);
 
-        setCart(updatedCart);
-
-        // localStorage.setItem("cart", JSON.stringify(updatedCart));
-
-        const token =
-            localStorage.getItem("token");
-
-        await api.post(
-            "/api/user/cart",
-            {
-                cartData: updatedCart
-            },
-            // {
-            //     headers: {
-            //         token
-            //     }
-            // }
+        const updatedCart = cart.filter(
+            (_, i) => i !== index
         );
+
+        try {
+
+            const response = await api.post(
+                "/api/user/cart",
+                {
+                    cartData: updatedCart
+                }
+            );
+
+            if (response.data.success) {
+                setCart(updatedCart);
+            }
+
+        } catch (error) {
+
+            console.log("Failed to update cart:", error);
+
+            toast.error("Unable to remove item");
+
+        }
     }
 
     function handleShippingChange(index, cost, days) {
