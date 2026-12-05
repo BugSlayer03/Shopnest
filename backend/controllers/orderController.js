@@ -1,21 +1,6 @@
 import orderModel from "../models/orderModel.js";
 import userModel from "../models/userModel.js";
 
-// const order = new orderModel({
-
-//     userId: req.userId,
-
-//     items: req.body.items,
-
-//     total: req.body.total,
-
-//     phone: req.body.phone,
-
-//     address: req.body.address,
-
-//     date: new Date()
-// });
-
 const placeOrder = async (req, res) => {
 
     try {
