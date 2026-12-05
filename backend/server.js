@@ -17,10 +17,14 @@ connectCloudinary()
 //middlewares
 app.use(express.json())
 app.use(cors({
-    origin: 'https://shopnest-frontend-ten.vercel.app',
+    origin: [
+        "https://shopnest-frontend-ten.vercel.app",
+        "https://shopnest-admin-psi.vercel.app"
+    ],
     credentials: true
 }))
 
+app.use(express.json())
 app.use(cookieParser())
 
 //api endpoints
