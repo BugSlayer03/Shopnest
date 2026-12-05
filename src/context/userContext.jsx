@@ -93,7 +93,7 @@ export const UserProvider = ({ children }) => {
 
             const response = await api.get('/api/user/me');
 
-            if (response.data.success) {
+            if (response.data.success && response.data.user) {
                 setUser(response.data.user);
                 return response.data.user;
             }

@@ -153,19 +153,25 @@ export function ProductPage({ title, products, loading }) {
     //     setCartCount(cart.length);
     // }
 
+    
     async function addToCart(product, quantity) {
+
+        if (!user) {
+            alert("Please login first");
+            return false;
+        }
 
         try {
 
-            const response = await api.get(
-                "/api/user/cart"
-            );
+            const response = await api.get("/api/user/cart");
 
             if (!response.data.success) {
                 throw new Error("Unable to fetch cart");
             }
 
-            const cart = response.data.cartData || [];
+            const cart = Array.isArray(response.data.cartData)
+                ? [...response.data.cartData]
+                : [];
 
             const existingProduct = cart.find(
                 item => item.name === product.name
@@ -180,8 +186,10 @@ export function ProductPage({ title, products, loading }) {
                 cart.push({
                     name: product.name,
                     price: `₹${product.price}`,
-                    image: product.image,
-                    quantity
+                    image: Array.isArray(product.image)
+                        ? product.image[0]
+                        : product.image,
+                    quantity: quantity
                 });
 
             }
@@ -193,22 +201,30 @@ export function ProductPage({ title, products, loading }) {
                 }
             );
 
-            if (updateResponse.data.success) {
-                setCartCount(cart.length);
+            if (!updateResponse.data.success) {
+                throw new Error("Failed to update cart");
             }
+
+            setCartCount(cart.length);
+
+            return true;
 
         } catch (error) {
 
-            console.log("Failed to add product:", error);
+            console.log(
+                "Failed to add product:",
+                error.response?.data || error.message
+            );
 
             alert(
                 error.response?.data?.message ||
                 "Unable to add product to cart"
             );
 
+            return false;
         }
-
     }
+
 
     return (
         <>
@@ -326,12 +342,12 @@ function ProductCard({ product, addToCart }) {
     //         setAdded(false);
     //     }, 2000);
     // }
-
+    
     async function handleAdd() {
 
-        try {
+        const success = await addToCart(product, quantity);
 
-            await addToCart(product, quantity);
+        if (success) {
 
             setAdded(true);
 
@@ -339,12 +355,7 @@ function ProductCard({ product, addToCart }) {
                 setAdded(false);
             }, 2000);
 
-        } catch (error) {
-
-            console.log(error);
-
         }
-
     }
 
     return (

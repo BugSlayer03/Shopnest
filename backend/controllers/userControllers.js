@@ -7,50 +7,69 @@ const createToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET,{ expiresIn: '7d' })
 }
 
-
 const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        const user = await userModel.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await userModel.findOne({
+            email: normalizedEmail
+        });
 
         if (!user) {
-            return res.json({ success: false, message: "User does not exist" })
-        }
-
-        const isMatch = await bcrypt.compare(password, user.password);
-
-        if (isMatch) {
-            const token = createToken(user._id);
-
-            res.cookie('token', token, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax',
-                maxAge: 7 * 24 * 60 * 60 * 1000,
-                path: '/'
-            });
-
-            return res.json({
-                success: true,
-                message: "Login successful"
+            return res.status(401).json({
+                success: false,
+                message: "User does not exist"
             });
         }
 
-        return res.json({ success: false, message: "Invalid credentials" })
+        const isMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid credentials"
+            });
+        }
+
+        const token = createToken(user._id);
+
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: "/"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful"
+        });
+
     } catch (error) {
-        console.log(error)
-        res.json({ success: false, message: error.message })
+        console.log(error);
+
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
-}
+};
 
 const registerUser = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        const exists = await userModel.findOne({ email });
-        if (exists) {
-            return res.json({ success: false, message: "User Already Exists" })
+        if (!name?.trim() || !email?.trim() || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
         }
 
         const normalizedEmail = email.trim().toLowerCase();
@@ -62,53 +81,59 @@ const registerUser = async (req, res) => {
             });
         }
 
-        if (!name || !email || !password) {
+        if (password.length < 8) {
             return res.status(400).json({
                 success: false,
-                message: "All fields are required"
+                message: "Password must contain at least 8 characters"
             });
         }
 
-        const salt = await bcrypt.genSalt(10)
-        const hashedPassword = await bcrypt.hash(password, salt)
+        const exists = await userModel.findOne({
+            email: normalizedEmail
+        });
+
+        if (exists) {
+            return res.status(409).json({
+                success: false,
+                message: "User already exists"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         const newUser = new userModel({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword
-        })
+        });
 
-        const user = await newUser.save()
+        const user = await newUser.save();
 
-        const token = createToken(user._id)
+        const token = createToken(user._id);
 
-        // res.json({
-        //     success: true,
-        //     token,
-        //     user: {
-        //         _id: user._id,
-        //         name: user.name,
-        //         email: user.email
-        //     }
-        // })
-
-        res.cookie('token', token, {
+        res.cookie("token", token, {
             httpOnly: true,
             secure: true,
-            sameSite: 'none',
+            sameSite: "none",
             maxAge: 7 * 24 * 60 * 60 * 1000,
-            path: '/'
-        })
+            path: "/"
+        });
 
-        res.json({
+        return res.status(201).json({
             success: true,
-            message: 'Login successful'
-        })
+            message: "Account created successfully"
+        });
+
     } catch (error) {
         console.log(error);
-        res.json({ success: false, message: error.message })
+
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
-}
+};
+
 
 const adminLogin = async (req, res) => {
     try {
@@ -208,11 +233,15 @@ const updateCart = async (req, res) => {
     }
 };
 
+
 const logoutUser = async (req, res) => {
-
     try {
-
-        res.clearCookie('token', cookieOptions);
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+            path: "/"
+        });
 
         return res.status(200).json({
             success: true,
@@ -220,16 +249,13 @@ const logoutUser = async (req, res) => {
         });
 
     } catch (error) {
-
         console.log("Logout Error:", error);
 
         return res.status(500).json({
             success: false,
             message: "Logout failed"
         });
-
     }
-
 };
 
 export { loginUser, registerUser, adminLogin, getCurrentUser, getCart, updateCart, logoutUser }

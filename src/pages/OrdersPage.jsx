@@ -19,49 +19,55 @@ export function OrdersPage() {
     //     setOrders(saveOrders);
     // }, []);
 
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
     useEffect(() => {
 
         const loadOrders = async () => {
 
-            // const token = localStorage.getItem("token");
-
-            // if (!token) {
-
-            //     alert("Please login first");
-
-            //     // window.location.href = "/login";
-            //     navigate("/login", { replace: true });
-
-            //     return;
-            // }
-
             try {
-
-                // const response = await api.get(
-                //     "/api/order/userorders",
-                //     {
-                //         headers: {
-                //             token
-                //         }
-                //     }
-                // );
 
                 const response = await api.get(
                     "/api/order/userorders"
                 );
 
                 if (response.data.success) {
-                    setOrders(response.data.orders);
+
+                    setOrders(response.data.orders || []);
+
+                } else {
+
+                    setError(
+                        response.data.message || "Unable to fetch orders"
+                    );
+
                 }
 
             } catch (error) {
-                console.log(error);
+
+                console.log(
+                    "Failed to load orders:",
+                    error.response?.data || error.message
+                );
+
+                setError(
+                    error.response?.data?.message ||
+                    "Unable to load your orders"
+                );
+
+            } finally {
+
+                setLoading(false);
+
             }
+
         };
 
         loadOrders();
 
     }, []);
+
 
     return (
         <>
@@ -124,7 +130,11 @@ export function OrdersPage() {
                     Your Orders
                 </div>
 
-                {orders.length === 0 ? (
+                {loading ? (
+                    <h2>Loading orders...</h2>
+                ) : error ? (
+                    <h2>{error}</h2>
+                ) : orders.length === 0 ? (
                     <h2>No Orders Yet</h2>
                 ) : (
                     orders.map(order => (
