@@ -28,20 +28,6 @@ export function LoginPage() {
                 password
             })
 
-            // if (response.data.success) {
-            //     // localStorage.setItem("token", response.data.token);
-            //     // localStorage.setItem(
-            //     //     "user",
-            //     //     JSON.stringify(response.data.user)
-            //     // );
-            //     // alert("Login Successful");
-            //     await loadUser()
-            //     toast.success("Login successful")
-
-            //     setTimeout(()=>{
-            //         navigate("/");
-            //     },2000)
-            // }
             if (response.data.success) {
 
                 const loggedInUser = await loadUser();
@@ -59,7 +45,6 @@ export function LoginPage() {
 
             }
             else {
-                // alert(response.data.message);
                 toast.error(response.data.message)
             }
 
@@ -69,7 +54,7 @@ export function LoginPage() {
                 error.response?.data?.message ||
                 "Login failed"
             );
-            // toast.error(error.message)
+
         }
     }
 
