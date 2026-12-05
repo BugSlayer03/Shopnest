@@ -25,5 +25,8 @@
     "razorpay": "^2.9.6",
     "stripe": "^22.2.0",
     "validator": "^13.15.35"
+  },
+  "allowScripts": {
+    "cookie-parser@1.4.7": true
   }
 }
