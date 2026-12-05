@@ -5,7 +5,7 @@ import { useState } from 'react'
 import api from '../config/axios'
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast, ToastContainer } from "react-toastify"
-import { UserContext } from '../context/UserContext'
+import { UserContext } from '../context/userContext'
 import { useContext } from 'react'
 
 export function RegisterPage() {

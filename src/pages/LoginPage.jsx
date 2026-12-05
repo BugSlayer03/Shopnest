@@ -6,7 +6,7 @@ import api from '../config/axios'
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { ToastContainer } from "react-toastify";
-import { UserContext } from '../context/UserContext'
+import { UserContext } from '../context/userContext'
 import { useContext } from 'react'
 
 export function LoginPage() {
