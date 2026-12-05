@@ -14,36 +14,6 @@ export function HomePage() {
 
     const navigate = useNavigate();
 
-    // useEffect(() => {
-
-    //     const loadData = async () => {
-
-    //         try {
-
-    //             const cartResponse = await api.get(
-    //                 "/api/user/cart"
-    //             );
-
-    //             if (cartResponse.data.success) {
-
-    //                 const cart = cartResponse.data.cartData || [];
-
-    //                 setCartCount(cart.length);
-
-    //             }
-
-    //         } catch (error) {
-
-    //             console.log("Failed to load cart:", error);
-
-    //         }
-
-    //     };
-
-    //     loadData();
-
-    // }, []);
-
     useEffect(() => {
 
         if (loading) return;
@@ -138,21 +108,6 @@ export function HomePage() {
                                                 className="dropdown-item"
                                                 onClick={async () => {
 
-                                                    // localStorage.removeItem("token");
-                                                    // localStorage.removeItem("user");
-
-                                                    // const logout = async () => {
-                                                    //     try {
-                                                    //         await api.post('/api/user/logout')
-
-                                                    //         setUser(null)
-                                                    //         navigate('/login')
-
-                                                    //     } catch (error) {
-                                                    //         console.log(error)
-                                                    //     }
-                                                    // }
-
                                                     try {
                                                     await api.post('/api/user/logout');
 
@@ -166,7 +121,6 @@ export function HomePage() {
                                                     console.log("Logout failed:", error);
                                                 }
 
-                                                    // window.location.href = "/";
                                                 }}
                                             >
                                                 Logout
@@ -342,7 +296,7 @@ function showSlide(index) {
     if (index >= totalSlides || index < 0) {
         return;
     }
-    // else if(index<0) currentIndex=totalSlides-1;
+
     else currentIndex = index;
 
     slider.style.transform = `translateX(-${currentIndex * 100}%)`;
