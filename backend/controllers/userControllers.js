@@ -4,7 +4,7 @@ import bcrypt from "bcrypt";
 import jwt from 'jsonwebtoken'
 
 const createToken = (id) => {
-    return jwt.sign({ id }, process.env.JWT_SECRET)
+    return jwt.sign({ id }, process.env.JWT_SECRET,{ expiresIn: '7d' })
 }
 
 
@@ -22,14 +22,18 @@ const loginUser = async (req, res) => {
 
         if (isMatch) {
             const token = createToken(user._id);
+
+            res.cookie('token', token, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'lax',
+                maxAge: 7 * 24 * 60 * 60 * 1000,
+                path: '/'
+            });
+
             return res.json({
                 success: true,
-                token,
-                user: {
-                    _id: user._id,
-                    name: user.name,
-                    email: user.email
-                }
+                message: "Login successful"
             });
         }
 
@@ -49,12 +53,20 @@ const registerUser = async (req, res) => {
             return res.json({ success: false, message: "User Already Exists" })
         }
 
-        if (!validator.isEmail(email)) {
-            return res.json({ success: false, message: "Please enter a valid email" })
+        const normalizedEmail = email.trim().toLowerCase();
+
+        if (!validator.isEmail(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email"
+            });
         }
 
-        if (password.length < 8) {
-            return res.json({ success: false, message: "Please enter a strong password" })
+        if (!name || !email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
         }
 
         const salt = await bcrypt.genSalt(10)
@@ -151,6 +163,13 @@ const getCart = async (req, res) => {
     try {
 
         const user = await userModel.findById(req.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
 
         res.json({
             success: true,

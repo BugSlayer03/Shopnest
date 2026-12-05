@@ -16,7 +16,7 @@ const userAuth = async (req, res, next) => {
             process.env.JWT_SECRET
         );
 
-        req.body.userId = decoded.id;
+        req.userId = decoded.id;
 
         next();
     } catch (error) {
