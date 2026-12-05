@@ -28,19 +28,35 @@ export function LoginPage() {
                 password
             })
 
-            if (response.data.success) {
-                // localStorage.setItem("token", response.data.token);
-                // localStorage.setItem(
-                //     "user",
-                //     JSON.stringify(response.data.user)
-                // );
-                // alert("Login Successful");
-                await loadUser()
-                toast.success("Login successful")
+            // if (response.data.success) {
+            //     // localStorage.setItem("token", response.data.token);
+            //     // localStorage.setItem(
+            //     //     "user",
+            //     //     JSON.stringify(response.data.user)
+            //     // );
+            //     // alert("Login Successful");
+            //     await loadUser()
+            //     toast.success("Login successful")
 
-                setTimeout(()=>{
+            //     setTimeout(()=>{
+            //         navigate("/");
+            //     },2000)
+            // }
+            if (response.data.success) {
+
+                const loggedInUser = await loadUser();
+
+                if (!loggedInUser) {
+                    toast.error("Login succeeded, but session initialization failed");
+                    return;
+                }
+
+                toast.success("Login successful");
+
+                setTimeout(() => {
                     navigate("/");
-                },2000)
+                }, 1500);
+
             }
             else {
                 // alert(response.data.message);

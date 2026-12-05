@@ -2,7 +2,7 @@ import './header.css';
 import './index.css';
 import { useState, useEffect } from "react";
 import { useContext } from "react";
-import { UserContext } from "../context/userContext";
+import { UserContext } from "../context/UserContext";
 import api from '../config/axios';
 import { Link, useNavigate } from "react-router-dom";
 
